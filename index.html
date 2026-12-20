@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>مركز النسخ والإصدار — التركي</title>
+  <style>
+    :root{--bg:#0d0e12;--card:#161820;--line:rgba(255,255,255,.12);--txt:#f4f5f7;--muted:#9aa3b2;--accent:#7a1c1c;--ok:#16a34a;--blue:#2563eb}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#1d1418,var(--bg) 60%);color:var(--txt);padding:16px}
+    .wrap{max-width:720px;margin:0 auto}
+    .box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);margin-bottom:14px}
+    h1{margin:0 0 6px;font-size:21px}
+    h2{margin:0 0 10px;font-size:17px}
+    p{margin:0 0 12px;color:var(--muted);font-size:13.5px;line-height:1.6}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+    .pass-wrap{position:relative;flex:1;min-width:200px;display:flex;align-items:center}
+    input[type="password"],input[type="text"],input[type="url"]{flex:1;min-width:0;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:#0f1117;color:var(--txt);font-size:14px;outline:none}
+    .pass-wrap input{padding-left:118px}
+    .eye-btn{position:absolute;left:8px;top:50%;transform:translateY(-50%);padding:6px 10px;border-radius:9px;background:#232736;color:#f4f5f7;font-size:12px;display:inline-flex;align-items:center;gap:5px}
+    button{padding:11px 15px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+    button.sec{background:#232736}
+    button.ok{background:var(--ok)}
+    button.blue{background:var(--blue)}
+    .err{color:#f87171;font-size:13px;min-height:18px;margin-top:8px}
+    .panel{display:none}
+    .item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#101218;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px}
+    .item-left{display:flex;align-items:center;gap:10px;flex:1}
+    .item input[type="checkbox"]{width:19px;height:19px;accent-color:var(--ok);cursor:pointer}
+    .item-title{font-size:14px;font-weight:700}
+    .item-sub{font-size:12px;color:var(--muted)}
+    .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .status{font-size:13px;color:#4ade80;min-height:20px;margin-top:8px}
+    .log{background:#0c0e13;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12.5px;color:var(--muted);line-height:1.7;max-height:210px;overflow:auto;display:none}
+    .sec-box{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="box" id="lockBox">
+      <h1 id="lockTitle">قفل مركز النسخ والإصدار</h1>
+      <p id="lockDesc">جاري التحقق من حالة القفل...</p>
+      <div class="row">
+        <div class="pass-wrap">
+          <input id="passInput" type="password" placeholder="اكتب الباسورد" autocomplete="off" />
+          <button type="button" class="eye-btn" data-target="passInput" aria-label="ظهور الباسورد"><span>👁️</span><span>ظهور الباسورد</span></button>
+        </div>
+      </div>
+      <div class="row" id="confirmRow" style="display:none">
+        <div class="pass-wrap">
+          <input id="confirmInput" type="password" placeholder="أعد كتابة الباسورد الجديد" autocomplete="off" />
+          <button type="button" class="eye-btn" data-target="confirmInput" aria-label="ظهور الباسورد"><span>👁️</span><span>ظهور الباسورد</span></button>
+        </div>
+      </div>
+      <div class="row">
+        <button id="unlockBtn" type="button">دخول</button>
+      </div>
+      <div class="err" id="errMsg"></div>
+    </div>
+
+    <div class="panel" id="mainPanel">
+      <div class="box">
+        <div class="bar">
+          <div>
+            <h1>1) نسخ الهاتف القديم</h1>
+            <p>حدّد العناصر المراد نسخها ثم اضغط <b>حفظ الكل</b>.</p>
+          </div>
+          <div class="row">
+            <button type="button" class="sec" id="selectAllOldBtn">تحديد الكل</button>
+            <button type="button" class="sec" id="pickFilesBtn">اختيار ملفات/مجلد</button>
+          </div>
+        </div>
+        <input id="oldFilesInput" type="file" webkitdirectory directory multiple style="display:none" />
+
+        <div class="item">
+          <div class="item-left">
+            <input type="checkbox" class="old-chk" data-key="photos_videos" checked />
+            <div><div class="item-title">الصور والفيديوهات</div><div class="item-sub" id="cnt_photos_videos">جاهز للنسخ</div></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-left">
+            <input type="checkbox" class="old-chk" data-key="live_photos" checked />
+            <div><div class="item-title">الصور الـ Live Photos (أصلية + .MOV)</div><div class="item-sub" id="cnt_live_photos">جاهز للنسخ</div></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-left">
+            <input type="checkbox" class="old-chk" data-key="full_device" checked />
+            <div><div class="item-title">نسخ الهاتف القديم كاملاً بجميع بياناته</div><div class="item-sub" id="cnt_full_device">عبر iCloud Backup / نقل سريع</div></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-left">
+            <input type="checkbox" class="old-chk" data-key="apps" checked />
+            <div><div class="item-title">جميع التطبيقات</div><div class="item-sub" id="cnt_apps">قائمة واستعادة من App Store</div></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="item-left">
+            <input type="checkbox" class="old-chk" data-key="whatsapp" checked />
+            <div><div class="item-title">محادثات ونسخة واتساب</div><div class="item-sub" id="cnt_whatsapp">نسخة iCloud + أرشيف إن وجد</div></div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <input id="cloudRef" type="url" placeholder="رابط مجلد السحابة / iCloud / Drive (اختياري)" />
+          <button type="button" class="ok" id="saveAllBtn">حفظ الكل</button>
+          <button type="button" class="sec" id="togglePassBtn">تغيير الباسورد</button>
+          <button type="button" class="sec" id="lockBtn">قفل</button>
+        </div>
+
+        <div class="sec-box" id="changePassBox">
+          <div class="row">
+            <div class="pass-wrap">
+              <input id="newPassInput" type="password" placeholder="الباسورد الجديد (4 أحرف/أرقام على الأقل)" autocomplete="off" />
+              <button type="button" class="eye-btn" data-target="newPassInput" aria-label="ظهور الباسورد"><span>👁️</span><span>ظهور الباسورد</span></button>
+            </div>
+            <button type="button" class="blue" id="saveNewPassBtn">حفظ الباسورد الجديد</button>
+          </div>
+        </div>
+
+        <div class="status" id="oldStatus"></div>
+      </div>
+
+      <div class="box">
+        <div class="bar">
+          <div>
+            <h2>2) إصدار الهاتف القديم للهاتف الجديد</h2>
+            <p>كل اللي اتنسخ من القديم يظهر هنا للتنزيل والإصدار على الجهاز الجديد.</p>
+          </div>
+          <div class="row">
+            <button type="button" class="sec" id="selectAllNewBtn">تحديد الكل</button>
+            <button type="button" class="blue" id="releaseAllBtn">إصدار الكل</button>
+          </div>
+        </div>
+
+        <div id="newItemsContainer"></div>
+        <div class="log" id="releaseLog"></div>
+        <div class="status" id="newStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PASS_KEY = "torky_vault_pass_hash_v1";
+    const OWNER_KEY = "torky_vault_owner_device_v1";
+    const STORAGE_KEY = "torky_transfer_center_v1";
+    const LABELS = {
+      photos_videos: "الصور والفيديوهات",
+      live_photos: "الصور الـ Live Photos (.HEIC + .MOV)",
+      full_device: "نسخة الهاتف القديم كاملاً بجميع بياناته",
+      apps: "جميع التطبيقات",
+      whatsapp: "محادثات ونسخة واتساب"
+    };
+
+    const params = new URLSearchParams(location.search);
+    const isGuestLink = params.get("guest") === "1" || params.get("share") === "1";
+    const isLocalOwner = !isGuestLink && (localStorage.getItem(OWNER_KEY) === "1" || ["127.0.0.1", "localhost"].includes(location.hostname));
+
+    let state = {
+      oldSelected: Object.keys(LABELS),
+      newSelected: Object.keys(LABELS),
+      cloudRef: "",
+      filesSummary: { photos_videos: 0, live_photos: 0, total: 0, sample: [] },
+      savedAt: null
+    };
+
+    async function sha256(text) {
+      const buf = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function isSetup() {
+      return Boolean(localStorage.getItem(PASS_KEY));
+    }
+
+    function refreshLockUI() {
+      const setup = isSetup();
+      const canSetPass = !setup && isLocalOwner;
+      lockTitle.textContent = canSetPass ? "تعيين باسورد الخزنة" : "قفل مركز النسخ والإصدار";
+      lockDesc.textContent = canSetPass
+        ? "عيّن باسورد جديد لحماية الخزنة على جهازك."
+        : "أدخل الباسورد لفتح مركز النسخ والإصدار.";
+      confirmRow.style.display = canSetPass ? "flex" : "none";
+      unlockBtn.textContent = canSetPass ? "حفظ وفتح" : "دخول";
+      togglePassBtn.style.display = isLocalOwner ? "inline-block" : "none";
+      errMsg.textContent = "";
+    }
+
+    async function handleAuth() {
+      const p = passInput.value.trim();
+      if (!isSetup() && isLocalOwner) {
+        const c = confirmInput.value.trim();
+        if (p.length < 4) { errMsg.textContent = "اكتب باسورد 4 خانات أو أكثر."; return; }
+        if (p !== c) { errMsg.textContent = "الباسورد غير متطابق مع التأكيد."; return; }
+        localStorage.setItem(PASS_KEY, await sha256(p));
+        localStorage.setItem(OWNER_KEY, "1");
+        passInput.value = ""; confirmInput.value = "";
+        openVault();
+        return;
+      }
+      const savedHash = localStorage.getItem(PASS_KEY);
+      if (savedHash && await sha256(p) === savedHash) {
+        passInput.value = "";
+        openVault();
+      } else {
+        errMsg.textContent = "الباسورد غير صحيح.";
+      }
+    }
+
+    function openVault() {
+      lockBox.style.display = "none";
+      mainPanel.style.display = "block";
+      errMsg.textContent = "";
+      loadState();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (_) {}
+      cloudRef.value = state.cloudRef || "";
+      document.querySelectorAll(".old-chk").forEach(chk => {
+        chk.checked = state.oldSelected.includes(chk.dataset.key);
+      });
+      updateCounts();
+      renderNewSection();
+    }
+
+    function updateCounts() {
+      cnt_photos_videos.textContent = state.filesSummary.photos_videos ? `تم رصد ${state.filesSummary.photos_videos} ملف` : "جاهز للنسخ";
+      cnt_live_photos.textContent = state.filesSummary.live_photos ? `تم رصد ${state.filesSummary.live_photos} ملف MOV/Live` : "جاهز للنسخ";
+    }
+
+    function renderNewSection() {
+      const box = newItemsContainer;
+      box.innerHTML = "";
+      Object.keys(LABELS).forEach(key => {
+        const row = document.createElement("div");
+        row.className = "item";
+        const checked = state.newSelected.includes(key) ? "checked" : "";
+        const tag = state.savedAt ? `منسوخ (${state.savedAt})` : "بانتظار حفظ الكل";
+        row.innerHTML = `
+          <div class="item-left">
+            <input type="checkbox" class="new-chk" data-key="${key}" ${checked} />
+            <div><div class="item-title">${LABELS[key]}</div><div class="item-sub">${tag}</div></div>
+          </div>`;
+        box.appendChild(row);
+      });
+      box.querySelectorAll(".new-chk").forEach(chk => {
+        chk.addEventListener("change", () => {
+          state.newSelected = Array.from(box.querySelectorAll(".new-chk:checked")).map(c => c.dataset.key);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        });
+      });
+    }
+
+    function saveAll() {
+      state.oldSelected = Array.from(document.querySelectorAll(".old-chk:checked")).map(c => c.dataset.key);
+      state.newSelected = [...state.oldSelected];
+      state.cloudRef = cloudRef.value.trim();
+      state.savedAt = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderNewSection();
+
+      const bundle = {
+        exported_at: new Date().toISOString(),
+        cloud_ref: state.cloudRef,
+        copied_items: state.oldSelected.map(k => LABELS[k]),
+        files_summary: state.filesSummary,
+        restore_notes: [
+          "سجّل بنفس Apple ID على الهاتف الجديد لإرجاع iCloud Backup والتطبيقات.",
+          "فعّل واستعد نسخة واتساب من iCloud Backup بنفس الرقم.",
+          "انقل الصور والـ Live Photos بملفات .MOV الأصلية دون ضغط."
+        ]
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "torky-old-phone-backup.json";
+      a.click();
+      oldStatus.textContent = `تم حفظ الكل (${state.oldSelected.length} عناصر) وتنزيل ملف النسخة.`;
+    }
+
+    function releaseAll() {
+      const chosen = Array.from(document.querySelectorAll(".new-chk:checked")).map(c => c.dataset.key);
+      if (!chosen.length) { newStatus.textContent = "اختر عنصراً واحداً على الأقل للإصدار."; return; }
+      releaseLog.style.display = "block";
+      const lines = chosen.map(k => `• إصدار إلى الهاتف الجديد: ${LABELS[k]}`);
+      if (state.cloudRef) lines.push(`• رابط المصدر السحابي: ${state.cloudRef}`);
+      lines.push("• تنبيه: استعادة نظام iOS والتطبيقات وواتساب تتم عبر حساب Apple ID / iCloud على الجهاز الجديد مع ملف الحزمة المحفوظ.");
+      releaseLog.innerHTML = lines.join("<br>");
+
+      const pkg = { released_at: new Date().toISOString(), target: "new_iphone", cloud_ref: state.cloudRef, items: chosen.map(k => LABELS[k]), files_summary: state.filesSummary };
+      const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "torky-release-to-new-phone.json";
+      a.click();
+      newStatus.textContent = `تم إصدار ${chosen.length} عناصر وتجهيز ملف النقل للهاتف الجديد.`;
+    }
+
+    document.querySelectorAll(".eye-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const inp = document.getElementById(btn.dataset.target);
+        if (!inp) return;
+        const show = inp.type === "password";
+        inp.type = show ? "text" : "password";
+        btn.querySelector("span").textContent = show ? "🙈" : "👁️";
+      });
+    });
+
+    unlockBtn.addEventListener("click", handleAuth);
+    confirmInput.addEventListener("keydown", e => { if (e.key === "Enter") handleAuth(); });
+    passInput.addEventListener("keydown", e => { if (e.key === "Enter") handleAuth(); });
+
+    togglePassBtn.addEventListener("click", () => {
+      if (!isLocalOwner) return;
+      changePassBox.style.display = changePassBox.style.display === "block" ? "none" : "block";
+    });
+
+    saveNewPassBtn.addEventListener("click", async () => {
+      if (!isLocalOwner) return;
+      const np = newPassInput.value.trim();
+      if (np.length < 4) { oldStatus.textContent = "الباسورد الجديد لازم يكون 4 خانات أو أكثر."; return; }
+      localStorage.setItem(PASS_KEY, await sha256(np));
+      localStorage.setItem(OWNER_KEY, "1");
+      newPassInput.value = "";
+      changePassBox.style.display = "none";
+      oldStatus.textContent = "تم تحديث باسورد الخزنة بنجاح.";
+    });
+
+    lockBtn.addEventListener("click", () => {
+      mainPanel.style.display = "none";
+      lockBox.style.display = "block";
+      changePassBox.style.display = "none";
+      passInput.value = ""; confirmInput.value = "";
+      refreshLockUI();
+    });
+
+    selectAllOldBtn.addEventListener("click", () => {
+      const chks = Array.from(document.querySelectorAll(".old-chk"));
+      const allOn = chks.every(c => c.checked);
+      chks.forEach(c => c.checked = !allOn);
+    });
+    selectAllNewBtn.addEventListener("click", () => {
+      const chks = Array.from(document.querySelectorAll(".new-chk"));
+      const allOn = chks.every(c => c.checked);
+      chks.forEach(c => c.checked = !allOn);
+    });
+
+    pickFilesBtn.addEventListener("click", () => oldFilesInput.click());
+    oldFilesInput.addEventListener("change", e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      state.filesSummary = {
+        total: files.length,
+        photos_videos: files.filter(f => /\.(jpg|jpeg|png|heic|webp|mp4|mov)$/i.test(f.name)).length,
+        live_photos: files.filter(f => /\.mov$/i.test(f.name)).length,
+        sample: files.slice(0, 25).map(f => f.webkitRelativePath || f.name)
+      };
+      updateCounts();
+      oldStatus.textContent = `تم استلام ${files.length} ملف من الجهاز القديم.`;
+      oldFilesInput.value = "";
+    });
+
+    saveAllBtn.addEventListener("click", saveAll);
+    releaseAllBtn.addEventListener("click", releaseAll);
+    refreshLockUI();
+  </script>
+</body>
+</html>
