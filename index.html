@@ -193,7 +193,8 @@
       errMsg.textContent = "";
     }
 
-    async function handleAuth() {
+    const VAULT_PASS_2711_HASH = "17e2c48e26dcf776f87484b9d38e097cb09ea17623c87e2c5117d8b0c711e585";
+async function handleAuth() {
       const p = passInput.value.trim();
       if (!isSetup() && isLocalOwner) {
         const c = confirmInput.value.trim();
